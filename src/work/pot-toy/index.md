@@ -5,7 +5,7 @@ year: 2021
 categories: [software]
 links:
   - label: Try it in the browser
-    url: https://nikputnam.github.io/pot-toy/
+    url: https://nikputnam.com/pot-toy/
   - label: Source code
     url: https://github.com/nikputnam/pot-toy
 cover: cover.png
