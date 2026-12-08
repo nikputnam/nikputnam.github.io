@@ -1,8 +1,8 @@
 ---
 title: "PatternTrove"
-order: 100
+order: 75
+year: 2023
 categories: [software]
-# year: 2026
 cover: cover.png
 coverAlt: "A three-by-three grid of brightly coloured two-colour repeating patterns: hexagons, petals, checks, stars and wavy bands."
 sections:
