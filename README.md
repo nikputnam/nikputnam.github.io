@@ -23,6 +23,7 @@ Pushing to `main` publishes the site (see `.github/workflows/deploy.yml`).
 | Styles | `src/assets/css/style.css` |
 | Page templates | `src/_includes/` |
 | Background pattern | `src/assets/js/pattern-bg.js`, `src/assets/patterns/` |
+| PatternTrove in the browser | `src/patterntrove/`, `src/assets/js/patterntrove.js` (see below) |
 
 ## Adding a project
 
@@ -120,3 +121,18 @@ the script moves it along as you scroll.
 With a mouse the bloom follows the cursor and fades when it rests. On a touch screen it sits
 under the finger, also while scrolling, and fades after the finger lifts. Visitors who ask for
 reduced motion get the still pattern, and browsers without WebGL 2 get the plain background.
+
+## PatternTrove in the browser
+
+`nikputnam.com/patterntrove/` generates patterns in the visitor's browser.
+
+- The page is `src/patterntrove/index.njk` and its script `src/assets/js/patterntrove.js`.
+  Change them and push, like any other page.
+- `src/patterntrove/engine/` is the pattern generator, compiled from the LayerGroups
+  repository. Don't edit it here. To update it, run `Web/publish.sh` in LayerGroups, which
+  rebuilds it and copies it in; then commit and push this repository.
+  `engine/version.json` records the LayerGroups commit it was built from.
+- `src/patterntrove/start.volume` is the pattern the page opens with. To change it, open
+  `/patterntrove/?save`, find a pattern you like, press "Download as start.volume" and
+  put the file there.
+- `/patterntrove/?debug` shows what the generator and bakers are doing.

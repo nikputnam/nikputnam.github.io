@@ -1,0 +1,68 @@
+---
+permalink: /patterntrove/
+title: PatternTrove in your browser
+description: Generate two-colour repeating patterns in any of the seventeen wallpaper groups, and push them around with a finger or the mouse.
+eleventyExcludeFromCollections: true
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }} — {{ site.title }}</title>
+    <meta name="description" content="{{ description }}">
+    <link rel="canonical" href="{{ site.url }}{{ page.url }}">
+    <meta property="og:title" content="{{ title }}">
+    <meta property="og:description" content="{{ description }}">
+    <meta property="og:url" content="{{ site.url }}{{ page.url }}">
+    <meta property="og:site_name" content="{{ site.title }}">
+    <meta property="og:type" content="website">
+    <style>
+      :root { --ink: #1a1a18; --muted: #6b6a65; --line: #e2e0da; --paper: #fbfaf7; --pattern: #d9d2c3; }
+      /* A full-screen pattern to play with, not a page to read: nothing scrolls,
+         so a finger on the pattern only moves the bloom. */
+      html, body { margin: 0; overflow: hidden; overscroll-behavior: none; touch-action: none;
+                   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+      body { position: fixed; inset: 0; background: var(--paper); color: var(--ink);
+             font: 0.9375rem/1.4 "Avenir Next", Avenir, "Helvetica Neue", Helvetica, Arial, sans-serif; }
+      .pattern-bg-clip { position: absolute; inset: 0; overflow: clip; z-index: -1; }
+      .pattern-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+                    color: var(--pattern); background-color: var(--paper); opacity: 0; transition: opacity .4s; }
+      .pattern-bg.is-ready { opacity: 1; }
+      .panel { position: fixed; left: 12px; top: 12px; right: 12px; width: fit-content; touch-action: manipulation;
+               padding: 10px 14px 12px; background: #fffffff0; border: 1px solid var(--line); }
+      .panel header { display: flex; gap: 1rem; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+      h1 { margin: 0; font-size: 1.0625rem; font-weight: 600; }
+      a { color: var(--muted); font-size: 0.875rem; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+      a:hover { color: var(--ink); }
+      :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+      form { display: flex; gap: 8px 12px; flex-wrap: wrap; align-items: center; }
+      label { display: flex; gap: 6px; align-items: center; }
+      [hidden] { display: none; }
+      select, input, button { font: inherit; color: inherit; }
+      input[type=number] { width: 4.5em; }
+      button.is-waiting { opacity: .6; }
+      output { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 0.875rem; }
+      output:empty { display: none; }
+    </style>
+    <script type="module" src="/assets/js/patterntrove.js"></script>
+  </head>
+  <body>
+    <div class="pattern-bg-clip" aria-hidden="true"><canvas class="pattern-bg" data-ambient="always"></canvas></div>
+    <main class="panel">
+      <header>
+        <h1>PatternTrove</h1>
+        <a href="/work/patterntrove/">About this project</a>
+      </header>
+      <form id="controls">
+        <label>symmetry <select name="symmetry"><option value="">any</option></select></label>
+        <label class="debug-only" hidden>persistence <input name="persistence" type="number" min="1" max="200" value="40"></label>
+        <label class="debug-only" hidden>curves <input name="ncurves" type="number" min="1" max="8" value="3"></label>
+        <button name="next">New pattern</button>
+        <button name="save" type="button" hidden>Download as start.volume</button>
+        <output id="status"></output>
+      </form>
+      <noscript>This page needs JavaScript to generate patterns.</noscript>
+    </main>
+  </body>
+</html>

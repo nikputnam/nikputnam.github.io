@@ -4,6 +4,9 @@ order: 75
 year: 2023
 categories: [software]
 cover: cover.png
+links:
+  - label: Run it in your browser
+    url: /patterntrove/
 coverAlt: "A three-by-three grid of brightly coloured two-colour repeating patterns: hexagons, petals, checks, stars and wavy bands."
 sections:
   - heading: "Sample patterns"

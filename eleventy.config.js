@@ -42,6 +42,10 @@ export default function (eleventyConfig) {
     });
   }
   eleventyConfig.addPassthroughCopy("src/CNAME");
+  // The in-browser PatternTrove (src/patterntrove/): its compiled engine, which comes from
+  // the LayerGroups repository's Web/publish.sh, and the pattern it opens with.
+  eleventyConfig.addPassthroughCopy("src/patterntrove/engine");
+  eleventyConfig.addPassthroughCopy("src/patterntrove/start.volume");
   eleventyConfig.addPassthroughCopy("src/**/*.pdf");
   // Videos and their poster frames are copied as they are, next to the page,
   // except for draft projects in the real build.
