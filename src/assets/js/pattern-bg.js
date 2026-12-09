@@ -169,11 +169,16 @@ async function start(canvas) {
     if (want === 0 && spot.strength < 0.002) spot.strength = 0;
 
     // Keep the canvas around the visible part of the page. It is only moved once the view has
-    // drifted well off its middle, and the move and the redraw land in the same frame.
+    // come near its top or bottom edge, and the move and the redraw land in the same frame.
+    // (At the ends of the page the canvas cannot be centred on the view, so the test has to be
+    // about the edges themselves: measuring the distance from the centred position instead
+    // would leave the canvas short of the page's top or bottom.)
     const spare = canvas.clientHeight - innerHeight;
     const room = Math.max(0, canvas.parentElement.clientHeight - canvas.clientHeight);
     const centred = Math.round(Math.min(room, Math.max(0, scrollY - spare / 2)));
-    if (!placed || Math.abs(centred - top) > spare / 4) {
+    const above = scrollY - top;                     // canvas left over above the view
+    const below = top + spare - scrollY;             // ...and below it
+    if (!placed || (above < spare / 4 && top > centred) || (below < spare / 4 && top < centred)) {
       placed = true;
       top = centred;
       canvas.style.transform = `translateY(${top}px)`;
