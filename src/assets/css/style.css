@@ -4,6 +4,7 @@
   --line: #e2e0da;
   --paper: #fbfaf7;
   --tile: #eceae4;
+  --pattern: #f1eee7;
   --measure: 38rem;
   --wide: 76rem;
   --gap: clamp(1rem, 2.5vw, 2rem);
@@ -22,12 +23,48 @@ html {
 }
 
 body {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100lvh;
   margin: 0;
   background: var(--paper);
   color: var(--ink);
   font-family: "Avenir Next", Avenir, "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-size: 1.0625rem;
   line-height: 1.6;
+}
+
+/* The reactive pattern behind every page (assets/js/pattern-bg.js). Its colours are the
+   canvas's color and background-color; it stays invisible until the script has drawn it.
+
+   The canvas is two screens tall and lies in the page, so the browser scrolls it together with
+   the text, with no script involved; the script only moves it to stay around the visible part.
+   The clip box spans the whole page and keeps the canvas from adding to the page's length. */
+.pattern-bg-clip {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.pattern-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 200vh;
+  height: 200lvh;
+  color: var(--pattern);
+  background-color: var(--paper);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  will-change: transform;
+}
+
+.pattern-bg.is-ready {
+  opacity: 1;
 }
 
 img,

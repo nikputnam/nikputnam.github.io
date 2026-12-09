@@ -26,6 +26,21 @@ export default function (eleventyConfig) {
   });
 
   eleventyConfig.addPassthroughCopy("src/assets");
+
+  // The background-pattern list (src/_data/patterns.js) is read from the patterns folder, so
+  // a pattern deleted there has to leave the built site too. Eleventy neither rebuilds when a
+  // file is deleted nor removes its copy, so: clear the copies before each build, and while
+  // `npm start` is running, nudge a rebuild whenever the folder's contents change.
+  eleventyConfig.on("eleventy.before", ({ dir }) => {
+    fs.rmSync(path.join(dir.output, "assets/patterns"), { recursive: true, force: true });
+  });
+  if (process.env.ELEVENTY_RUN_MODE === "serve" && !globalThis.patternFolderWatcher) {
+    let timer;
+    globalThis.patternFolderWatcher = fs.watch("src/assets/patterns", () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => fs.utimesSync("src/_data/patterns.js", new Date(), new Date()), 300);
+    });
+  }
   eleventyConfig.addPassthroughCopy("src/CNAME");
   eleventyConfig.addPassthroughCopy("src/**/*.pdf");
   // Videos and their poster frames are copied as they are, next to the page,

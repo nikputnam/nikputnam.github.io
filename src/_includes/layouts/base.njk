@@ -12,8 +12,10 @@
     <meta property="og:site_name" content="{{ site.title }}">
     <meta property="og:type" content="website">
     <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="module" src="/assets/js/pattern-bg.js"></script>
   </head>
   <body>
+    <div class="pattern-bg-clip" aria-hidden="true"><canvas class="pattern-bg" data-patterns="{{ patterns | join(' ') }}"></canvas></div>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <a class="site-title" href="/">{{ site.title }}</a>

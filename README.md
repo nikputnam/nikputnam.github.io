@@ -22,6 +22,7 @@ Pushing to `main` publishes the site (see `.github/workflows/deploy.yml`).
 | Projects | `src/work/<project-name>/index.md` |
 | Styles | `src/assets/css/style.css` |
 | Page templates | `src/_includes/` |
+| Background pattern | `src/assets/js/pattern-bg.js`, `src/assets/patterns/` |
 
 ## Adding a project
 
@@ -94,3 +95,28 @@ Projects are listed by their `order` number, lowest first. The existing ones are
 
 A project with `draft: true` appears in `npm start` but is left out of the published site.
 The four `example-*` projects are drafts; delete them once real projects are in.
+
+## The background pattern
+
+Every page has a pattern behind it that morphs around the pointer, the way PatternTrove's
+long-press view does. It is drawn by `src/assets/js/pattern-bg.js` on the
+`<canvas class="pattern-bg">` in `src/_includes/layouts/base.njk`. The canvas is two screens
+tall and scrolls with the page like any other element, so it keeps step with the text on phones;
+the script moves it along as you scroll.
+
+- **Colours**: `--pattern` (the shapes) and `--paper` (the ground) in `style.css`.
+- **Which patterns**: each page load picks one at random from the files in
+  `src/assets/patterns/`. Delete a file to drop it from the rotation. To add one, save a
+  pattern from PatternTrove, then in the LayerGroups package run
+  `swift run webpattern saved.json -o NAME.json` and put the result in that folder.
+- **Looking through them**: while running `npm start`, `/patterns/` shows every pattern in
+  the rotation with its name (the page is a draft, so it is not published). Click patterns there
+  to mark them, and it writes the `rm` command that removes them. Adding
+  `?pattern=NAME` to any page's address shows that pattern there.
+- **Options** on the canvas: `data-scale` (CSS pixels per pattern unit, default 1),
+  `data-radius` (reach of the effect in CSS pixels, default 200), and `data-ambient`
+  (`touch`, the default: a slow wandering bloom on devices that cannot hover; `always`; `never`).
+
+With a mouse the bloom follows the cursor and fades when it rests. On a touch screen it sits
+under the finger, also while scrolling, and fades after the finger lifts. Visitors who ask for
+reduced motion get the still pattern, and browsers without WebGL 2 get the plain background.

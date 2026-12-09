@@ -1,0 +1,83 @@
+---
+layout: layouts/base.njk
+title: Background patterns
+draft: true
+eleventyExcludeFromCollections: true
+---
+<h1>Background patterns</h1>
+<p class="intro">The {{ patterns.length }} patterns in rotation, from <code>src/assets/patterns/</code>.
+Each is shown in both of its forms: at rest on the left, and fully morphed (as under the pointer) on the right.
+Click a pattern to mark it for removal; "view" shows it behind the About page.
+This page is a draft and is not published.</p>
+
+<div class="pattern-prune">
+  <p><span id="prune-count">0</span> marked. To remove them, run this in the site folder, then reload: <button type="button" id="prune-copy">Copy</button> <button type="button" id="prune-clear">Unmark all</button></p>
+  <textarea id="prune-command" readonly rows="3"></textarea>
+</div>
+
+<ul class="pattern-sheet">
+  {%- for name in patterns %}
+  <li data-name="{{ name }}"><div class="pair"><canvas width="320" height="320" data-form="a"></canvas><canvas width="320" height="320" data-form="b"></canvas></div>{{ name }} · <a href="/about/?pattern={{ name }}">view</a></li>
+  {%- endfor %}
+</ul>
+
+<style>
+  .pattern-sheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 1.25rem; padding: 0; list-style: none; }
+  .pattern-sheet li { font-size: 0.9rem; color: var(--muted); }
+  .pattern-sheet .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-bottom: 0.35rem; cursor: pointer; }
+  .pattern-sheet li.is-marked .pair { opacity: 0.25; outline: 3px solid #b3261e; }
+  .pattern-prune { position: sticky; top: 0; z-index: 1; padding: 0.5rem 0.75rem; margin-bottom: 1rem; background: var(--paper); border: 1px solid var(--line); font-size: 0.9rem; }
+  .pattern-prune p { margin: 0 0 0.4rem; }
+  .pattern-prune textarea { width: 100%; font: 0.8rem ui-monospace, monospace; }
+  .pattern-sheet canvas { display: block; width: 100%; aspect-ratio: 1; background: var(--paper); border: 1px solid var(--line); }
+</style>
+
+<script type="module">
+  import { PATTERN_DIR, tracePath } from "/assets/js/pattern-bg.js";
+
+  // Marks are kept in this browser, and turned into an `rm` command to run by hand.
+  const items = [...document.querySelectorAll(".pattern-sheet li")];
+  const present = new Set(items.map((li) => li.dataset.name));
+  const marked = new Set(JSON.parse(localStorage.getItem("patternsToRemove") || "[]").filter((n) => present.has(n)));
+  const command = document.getElementById("prune-command");
+  function show() {
+    for (const li of items) li.classList.toggle("is-marked", marked.has(li.dataset.name));
+    document.getElementById("prune-count").textContent = marked.size;
+    command.value = marked.size ? `rm ${[...marked].sort().map((n) => `src/assets/patterns/${n}.json`).join(" ")}` : "";
+    localStorage.setItem("patternsToRemove", JSON.stringify([...marked]));
+  }
+  for (const li of items) {
+    li.querySelector(".pair").addEventListener("click", () => {
+      const name = li.dataset.name;
+      if (!marked.delete(name)) marked.add(name);
+      show();
+    });
+  }
+  document.getElementById("prune-copy").addEventListener("click", () => navigator.clipboard.writeText(command.value));
+  document.getElementById("prune-clear").addEventListener("click", () => { marked.clear(); show(); });
+  show();
+
+  // Both keyframes of a pattern, drawn at the size they have on the page (1 unit = 1 CSS pixel),
+  // when the pattern scrolls into view.
+  async function draw(li) {
+    const pattern = await (await fetch(`${PATTERN_DIR}${li.dataset.name}.json`)).json();
+    const [e1, e2] = pattern.lattice;
+    for (const canvas of li.querySelectorAll("canvas")) {
+      const ctx = canvas.getContext("2d"), size = canvas.width / 2;
+      ctx.scale(2, 2);
+      ctx.fillStyle = "#b9b4a8";
+      for (let i = -8; i <= 8; i++) for (let j = -8; j <= 8; j++) {
+        const dx = i * e1[0] + j * e2[0], dy = i * e1[1] + j * e2[1];
+        if (Math.abs(dx) > size + 700 || Math.abs(dy) > size + 700) continue;
+        for (const tile of pattern.tiles) {
+          const m = tile.m.slice(); m[4] += dx; m[5] += dy;
+          for (const path of pattern.sets[tile.set][canvas.dataset.form]) { ctx.beginPath(); tracePath(ctx, path, m); ctx.fill(); }
+        }
+      }
+    }
+  }
+  const nearby = new IntersectionObserver((entries) => {
+    for (const entry of entries) if (entry.isIntersecting) { nearby.unobserve(entry.target); draw(entry.target); }
+  }, { rootMargin: "600px" });
+  for (const li of items) nearby.observe(li);
+</script>
