@@ -39,6 +39,32 @@ let stock = [];           // ready-made { request, pattern } pairs for use befor
 let settingsTouched = false;
 let failures = 0, watchdog = 0, lastAsk = 0;
 
+// ---------- options ----------
+// Choices made in the options menu are remembered between visits.
+const options = { colours: false };
+try { Object.assign(options, JSON.parse(localStorage.getItem("patterntrove-options") || "{}")); } catch {}
+const menu = form.querySelector(".options");
+form.colours.checked = options.colours === true;
+form.colours.addEventListener("change", () => {
+  options.colours = form.colours.checked;
+  try { localStorage.setItem("patterntrove-options", JSON.stringify(options)); } catch {}
+  paint();
+});
+// The menu closes on a click or tap elsewhere, and on Escape.
+addEventListener("pointerdown", (event) => { if (!menu.contains(event.target)) menu.open = false; });
+addEventListener("keydown", (event) => { if (event.key === "Escape") menu.open = false; });
+
+// Every pattern gets a pair of colours the way the iOS app picks them: two independent
+// uniformly random RGB colours, one for the figure and one for the ground.  Whether they
+// are used is the "Random colours" option; otherwise the page's own two colours are.
+const randomColour = () => `rgb(${[0, 0, 0].map(() => Math.floor(Math.random() * 256)).join(" ")})`;
+const withColours = (volume) => Object.assign(volume, { colours: { figure: randomColour(), ground: randomColour() } });
+function paint() {
+  const colours = options.colours ? current?.colours : null;
+  canvas.style.color = colours?.figure ?? "";
+  canvas.style.backgroundColor = colours?.ground ?? "";
+}
+
 const newBaker = () => new Worker(new URL("pattern-bake-worker.js", import.meta.url), { type: "module" });
 function startEngine() {
   engine?.terminate();
@@ -93,7 +119,7 @@ function generated({ id, pattern, error }) {
 function bakeNext(pattern, request) {
   // Whichever baker is not busy with the pattern on screen; giving it a job ends its last.
   const baker = bakers.find((b) => !(current && !current.done && current.baker === b));
-  next = workerVolume(baker, { pattern, zoom: 1 });
+  next = withColours(workerVolume(baker, { pattern, zoom: 1 }));
   Object.assign(next, { pattern, baker, request, onchange: nextChanged });
   report();
 }
@@ -123,6 +149,7 @@ function swap() {
   current = next;
   next = null;
   view.show(current);      // takes over the volume's change notifications
+  paint();
   form.next.classList.remove("is-waiting");
   prepare();
 }
@@ -148,7 +175,12 @@ form.addEventListener("submit", (event) => {
   if (next?.slices.length) swap();
   else { swapWanted = true; form.next.classList.add("is-waiting"); if (!next && !asking) prepare(); }
 });
-form.addEventListener("change", () => { if (view) { settingsTouched = true; prepare(); } });   // any setting: start the next one again
+// Any setting of the generator's: start the next pattern again.  (Options are not its settings.)
+form.addEventListener("change", (event) => {
+  if (!view || menu.contains(event.target)) return;
+  settingsTouched = true;
+  prepare();
+});
 
 if (view) {
   startEngine();
@@ -160,7 +192,7 @@ if (view) {
   stock = await fetch(engineFile("stock.json")).then((r) => (r.ok ? r.json() : [])).catch(() => []);
   prepare();
   const start = await starting;
-  if (start && !current) { current = start; view.show(start); report(); }
+  if (start && !current) { current = withColours(start); view.show(start); paint(); report(); }
   else if (!current && !swapWanted) { swapWanted = true; if (next?.slices.length) swap(); }
 }
 

@@ -42,6 +42,13 @@ eleventyExcludeFromCollections: true
       select, input, button { font: inherit; color: inherit; }
       input[type=number] { width: 4.5em; }
       button.is-waiting { opacity: .6; }
+      /* The options menu: a disclosure whose contents drop down below it. */
+      .options { position: relative; }
+      .options summary { cursor: pointer; color: var(--muted); }
+      .options summary:hover, .options[open] summary { color: var(--ink); }
+      .options .menu { position: absolute; left: -10px; top: calc(100% + 8px); z-index: 1; display: grid; gap: 6px;
+                       padding: 10px 14px; white-space: nowrap; background: #fff; border: 1px solid var(--line);
+                       box-shadow: 0 2px 10px #0002; }
       output { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 0.875rem; }
       output:empty { display: none; }
     </style>
@@ -59,6 +66,12 @@ eleventyExcludeFromCollections: true
         <label class="debug-only" hidden>persistence <input name="persistence" type="number" min="1" max="200" value="40"></label>
         <label class="debug-only" hidden>curves <input name="ncurves" type="number" min="1" max="8" value="3"></label>
         <button name="next">New pattern</button>
+        <details class="options">
+          <summary>Options</summary>
+          <div class="menu">
+            <label><input name="colours" type="checkbox"> Random colours</label>
+          </div>
+        </details>
         <button name="save" type="button" hidden>Download as start.volume</button>
         <output id="status"></output>
       </form>
