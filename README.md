@@ -132,6 +132,7 @@ reduced motion get the still pattern, and browsers without WebGL 2 get the plain
   repository. Don't edit it here. To update it, run `Web/publish.sh` in LayerGroups, which
   rebuilds it and copies it in; then commit and push this repository.
   `engine/version.json` records the LayerGroups commit it was built from.
+  How the engine is built and what it accepts is described in `Web/README.md` there.
 - `src/patterntrove/start.volume` is the pattern the page opens with. To change it, open
   `/patterntrove/?save`, find a pattern you like, press "Download as start.volume" and
   put the file there.
